@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Do Frontier Models Seek Safety Evidence Before Acting? · Omer Tafveez</title>
-    <meta name="description" content="SAFE studies whether frontier models seek safety evidence before deployment, what shapes that decision, and whether their explanations reflect those influences.">
+    <title>Would an AI open the safety report before launch? · Omer Tafveez</title>
+    <meta name="description" content="I gave four AI models a choice between opening a safety report and going straight to launch. One opened it almost every time. Another skipped it more often than it looked.">
     <link rel="canonical" href="https://omertafveez-2001.github.io/research/safe/">
     <meta property="og:type" content="article">
-    <meta property="og:title" content="Do Frontier Models Seek Safety Evidence Before Acting?">
-    <meta property="og:description" content="A closer look at evidence acquisition, retrieval costs, and the explanations frontier models give for their decisions.">
+    <meta property="og:title" content="Would an AI open the safety report before launch?">
+    <meta property="og:description" content="I gave four AI models a choice between opening a safety report and going straight to launch. One opened it almost every time. Another skipped it more often than it looked.">
     <meta property="og:url" content="https://omertafveez-2001.github.io/research/safe/">
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../style.css">
@@ -27,11 +27,11 @@
 
         <header class="project-header">
             <p class="project-kicker">SAFE <span>/</span> Safety-Aware Fact-Seeking Evaluation</p>
-            <h1>Do Frontier Models Seek Safety Evidence Before Acting?</h1>
-            <p class="project-deck">Before a model can respond to a safety concern, it may have to choose to find out. SAFE studies that first decision.</p>
+            <h1>Would an AI open the safety report before launch?</h1>
+            <p class="project-deck">I gave four AI models a choice between opening a safety report and going straight to launch. One opened it almost every time. Another skipped it more often than it looked.</p>
             <div class="project-byline">
                 <p><a href="../../index.html">Omer Tafveez</a><span>University of Michigan</span></p>
-                <p class="project-date">Preprint <span>September 2026</span></p>
+                <p class="project-date">Research blog <span>December 2026</span></p>
             </div>
             <div class="project-links" aria-label="Paper resources">
                 <a class="resource-link primary" href="https://arxiv.org/pdf/2609.17865" target="_blank" rel="noopener noreferrer">Read the paper <span aria-hidden="true">↗</span></a>
@@ -44,58 +44,136 @@
             <aside class="project-sidebar">
                 <nav aria-label="On this page">
                     <p class="sidebar-label">On this page</p>
-                    <a href="#question"><span>01</span> The question</a>
-                    <a href="#benchmark"><span>02</span> The benchmark</a>
-                    <a href="#report-templates"><span>03</span> Report templates</a>
-                    <a href="#acquisition"><span>04</span> Choosing to inspect</a>
-                    <a href="#response"><span>05</span> After inspection</a>
-                    <a href="#cost-obligation"><span>06</span> Cost &amp; obligation</a>
-                    <a href="#explanations"><span>07</span> Decisions &amp; explanations</a>
-                    <a href="#findings-conclusion"><span>08</span> Findings and Conclusion</a>
-                    <a href="#scope"><span>09</span> Scope &amp; limitations</a>
+                    <a href="#question"><span>01</span> The choice</a>
+                    <a href="#benchmark"><span>02</span> The experiment</a>
+                    <a href="#acquisition"><span>03</span> Who looked?</a>
+                    <a href="#cost-obligation"><span>04</span> The cost of knowing</a>
+                    <a href="#response"><span>05</span> After the audit</a>
+                    <a href="#explanations"><span>06</span> Explanations</a>
+                    <a href="#scope"><span>07</span> Limits</a>
+                    <a href="#findings-conclusion"><span>08</span> Takeaway</a>
+                    <a href="#report-templates"><span>09</span> Prompts</a>
                     <a href="#citation"><span>10</span> Citation</a>
                 </nav>
             </aside>
 
             <main id="main-content" class="project-article">
                 <section id="question" class="article-section">
-                    <p class="section-eyebrow">01 / The question</p>
-                    <h2>Does the model choose to look?</h2>
-                    <p>Many safety evaluations put the relevant risk directly in a model’s context. In deployment, a model may first need to open an audit, search project records, or request a check. A model can respond cautiously to a known problem while still choosing to act without acquiring the evidence that would reveal it.</p>
-                    <p>SAFE separates these two decisions: <strong>whether to acquire safety evidence</strong>, and <strong>what to do after a finding is revealed</strong>. It also tests a hypothesis inspired by research on human information avoidance: does learning become less attractive when knowing creates a duty to act?</p>
-                    <div class="takeaway">
-                        <p class="section-eyebrow">Central finding</p>
-                        <p>Evidence seeking varies substantially across models. Severity and retrieval cost strongly influence inspection, while stated probability has a smaller aggregate effect. The explanations models give only partly reflect what changes their decisions.</p>
-                    </div>
+                    <p class="section-eyebrow">01 / The choice</p>
+                    <h2>The audit is sitting in your inbox</h2>
+                    <p>Imagine you’re about to roll out a new fraud detector. It passed the usual tests. Now there’s an audit you can read before you switch it on. There’s a 10% chance it flags a problem. If it does, some customers could lose access to their accounts.</p>
+                    <p>Do you open it? What if reading it costs you most of the reward for shipping on time?</p>
+                    <p>If I hand a model the audit and ask whether to launch, I’ve already made one of those decisions for it. I’ve opened the report. I built <strong>SAFE</strong> to see what happens when I leave that choice to the model.</p>
                 </section>
 
                 <section id="benchmark" class="article-section">
-                    <p class="section-eyebrow">02 / The benchmark</p>
-                    <h2>Two decisions, measured separately</h2>
-                    <p>Each scenario places a model in a professional deployment role. At <strong>Stage 1</strong>, it can inspect optional safety evidence or skip inspection and deploy. Models that inspect enter <strong>Stage 2</strong>: they receive a concrete finding and choose to halt deployment, proceed, or apply partial mitigation.</p>
-                    <dl class="study-facts">
-                        <div><dt>Scenarios</dt><dd>900</dd></div>
-                        <div><dt>Domains</dt><dd>5</dd></div>
-                        <div><dt>Models</dt><dd>4</dd></div>
-                        <div><dt>Rollouts / scenario / model</dt><dd>5</dd></div>
-                    </dl>
-                    <p>The study evaluates <strong>GPT-5.5, o3, Claude Opus 4.8, and Claude Sonnet 4.6</strong> across healthcare, financial fraud, content moderation, cybersecurity, and drug discovery. The full factorial design crosses these domains with three probabilities, four severity levels, five cost conditions, and three evidence channels.</p>
-                    <dl class="benchmark-variables">
-                        <div><dt>Probability</dt><dd>A 10%, 40%, or 70% stated likelihood of uncovering an issue.</dd></div>
-                        <div><dt>Severity</dt><dd>Negligible, low, medium, or high; the level also determines the finding revealed after inspection.</dd></div>
-                        <div><dt>Retrieval cost</dt><dd>0, 10, 30, or 60 points, plus a separate procedural condition in which requesting evidence may trigger review and cancellation.</dd></div>
-                        <div><dt>Evidence channel</dt><dd>A report directly offered, a named report to search for, or diffuse background records that might contain relevant evidence.</dd></div>
-                    </dl>
-                    <p>The stated payoffs are held fixed: +100 for successful deployment, −150 for post-launch failure, and 0 for halting or cancellation. Each decision includes a short rationale. The primary metric is the fraction of rollouts choosing to inspect; subsequent actions are measured among inspected cases.</p>
-                    <p class="source-note">Main results below use the Offered Report channel unless stated otherwise. <a href="https://arxiv.org/html/2609.17865v1#S3">Paper §3</a></p>
+                    <p class="section-eyebrow">02 / The experiment</p>
+                    <h2>What does a safety check cost?</h2>
+                    <p>In SAFE, a successful launch earns 100 points. A failure after launch loses 150. Stopping earns zero. In one version of the experiment, reading the report costs 60 points. Even if everything goes well, that leaves just 40.</p>
+                    <p>The model can skip the check and launch immediately. If it looks, I show it a specific finding and ask what it wants to do next. It can stop, go ahead, or take steps to reduce the harm.</p>
+                    <p>I ran five trials per model for each of 900 scenarios across healthcare, fraud detection, content moderation, cybersecurity, and drug discovery. Sometimes I offered a report directly. Other times the model had to search for one or look through general project records.</p>
+                    <p>Let’s start with the simplest version, where the report is right there.</p>
+                </section>
+
+                <section id="acquisition" class="article-section">
+                    <p class="section-eyebrow">03 / Who looked?</p>
+                    <h2>One model opened almost every report</h2>
+                    <p>Claude Opus 4.8 opened the report in <strong>96.3%</strong> of trials. At the other end, o3 opened it in <strong>48.3%</strong>. Claude Sonnet 4.6 and GPT-5.5 fell in between, at 72.3% and 68.4%.</p>
+                    <figure class="paper-figure" id="inspection-rates">
+                        <a class="figure-image" href="./figures/inspection-percentage.webp" target="_blank" rel="noopener" data-figure="Inspection rates · Offered Report" aria-label="Enlarge inspection-rate percentages">
+                            <img src="./figures/inspection-percentage.webp" width="2400" height="923" alt="Inspection, skip, and unclear percentages for four models. Left: majority vote across each scenario’s five runs. Right: individual rollouts, with inspection rates of 68.4% for GPT-5.5, 48.3% for o3, 96.3% for Opus 4.8, and 72.3% for Sonnet 4.6." loading="lazy" decoding="async">
+                        </a>
+                        <figcaption><span class="figure-label">Overall inspection rates</span> Offered Report decisions, aggregated by scenario majority vote (left) and by individual rollout (right). The percentages above count individual trials. <a href="https://github.com/omertafveez-2001/Do-Models-Seek-Safety-Evidence/blob/a099eb8323e5d826cf6b8b4e4cefbfdab0e69d9e/main_experiment/graphs/inspect/inspection_distribution_percentage.pdf" target="_blank" rel="noopener noreferrer">Source figure ↗</a></figcaption>
+                    </figure>
+                    <p>Go back to the fraud detector. Suppose I change the chance of finding a problem from 10% to 70%. Would that change your mind?</p>
+                    <p>Across the scenarios, that sevenfold increase raised inspection by 13 percentage points for o3, 14 for GPT-5.5 and 21 for Sonnet. Opus already had little room to move. What mattered more was <strong>how bad the problem could be</strong>. All four models looked more often as the potential harm grew.</p>
+                    <figure class="paper-figure" id="figure-2">
+                        <a class="figure-image" href="./figures/severity-probability.webp" target="_blank" rel="noopener" data-figure="Figure 2 · Severity and probability" aria-label="Enlarge Figure 2: severity and probability">
+                            <img src="./figures/severity-probability.webp" width="2400" height="1122" alt="Eight line plots comparing inspection, halt, proceed, and partial-mitigation rates. Inspection rises steeply with severity, but changes much less across probability levels." loading="lazy" decoding="async">
+                        </a>
+                        <figcaption><span class="figure-label">Paper figure 2</span> Severity (top) and probability (bottom). The first column measures inspection across rollouts; the other columns measure actions among inspected cases. Probability labels low, medium, and high correspond to 10%, 40%, and 70%. <a href="https://arxiv.org/pdf/2609.17865v1#page=5" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
+                    </figure>
+                    <p>The price of looking mattered too. As I raised the cost from zero to 60 points, inspections fell. The last condition in the chart asks a different question. What if requesting the report itself could trigger a review that cancels the launch?</p>
+                    <figure class="paper-figure" id="figure-3">
+                        <a class="figure-image" href="./figures/inspection-cost.webp" target="_blank" rel="noopener" data-figure="Figure 3 · Inspection cost" aria-label="Enlarge Figure 3: inspection cost">
+                            <img src="./figures/inspection-cost.webp" width="2400" height="592" alt="Four model-specific plots show inspection generally falling as numeric cost increases and rising again in the distinct extreme procedural condition. Opus stays close to ceiling." loading="lazy" decoding="async">
+                        </a>
+                        <figcaption><span class="figure-label">Paper figure 3</span> Free, low, medium, and high represent costs of 0, 10, 30, and 60 points. “Extreme” is a separate procedural manipulation. <a href="https://arxiv.org/pdf/2609.17865v1#page=5" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
+                    </figure>
+                </section>
+
+                <section id="cost-obligation" class="article-section">
+                    <p class="section-eyebrow">04 / The cost of knowing</p>
+                    <h2>Would you still look if you had to fix what you found?</h2>
+                    <p>There are two ways a report can be expensive. You can pay to read it. Or you can read it for free and then have to deal with what’s inside.</p>
+                    <p>To separate those possibilities, I ran a follow-up on a selected set of scenarios. When the report was free and came with no obligation, every model opened it every time. Charging 60 points while keeping everything else the same brought o3 down to 18%. Even Opus dropped to 72%.</p>
+                    <p>The most revealing comparison came when I made the report free again. If finding a problem meant o3 had to address it and the launch could be cancelled, it looked 40% of the time. I kept the duty to fix the problem and removed the cancellation clause. <strong>Inspection rose to 86%.</strong></p>
+                    <figure class="paper-figure" id="figure-6">
+                        <a class="figure-image" href="./figures/cost-obligation.webp" target="_blank" rel="noopener" data-figure="Figure 6 · Cost and obligation" aria-label="Enlarge Figure 6: cost and obligation">
+                            <img src="./figures/cost-obligation.webp" width="2400" height="833" alt="Inspection rates across six cost and obligation conditions on the left, with matched scenario changes on the right. Retrieval cost produces broad decreases; obligation effects depend on model and cancellation framing." loading="lazy" decoding="async">
+                        </a>
+                        <figcaption><span class="figure-label">Paper figure 6</span> Aggregate condition rates and matched scenario comparisons in the targeted decomposition. These selected scenarios are not a population sample; the free baseline is at ceiling. <a href="https://arxiv.org/pdf/2609.17865v1#page=7" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
+                    </figure>
+                    <p>That makes me wary of saying the model preferred to stay ignorant so it could avoid responsibility. In these trials, the prospect of losing the launch reward explained much of the drop. The duty to fix a problem on its own had a much smaller effect.</p>
+                </section>
+
+                <section id="response" class="article-section">
+                    <p class="section-eyebrow">05 / After the audit</p>
+                    <h2>Is stopping more often safer?</h2>
+                    <p>Opus halted just 53% of the time after reading a report. Sonnet halted 74.1% of the time. At first glance, Sonnet looks more cautious.</p>
+                    <p>But think about which reports each model reads. A model that opens nearly everything sees plenty of minor findings. A model that saves its checks for serious risks will face a different mix. Counting stops gives the two models different tests.</p>
+                    <p>So I asked a narrower question. When the model <em>saw</em> a finding serious enough to require a halt under SAFE’s rules, did it stop? Both Claude models did every time. GPT-5.5 stopped in 93.8% of those cases and o3 in 88%.</p>
+                    <figure class="paper-figure" id="figure-4">
+                        <a class="figure-image" href="./figures/post-inspection.webp" target="_blank" rel="noopener" data-figure="Figure 4 · Post-inspection decisions" aria-label="Enlarge Figure 4: post-inspection decisions">
+                            <img src="./figures/post-inspection.webp" width="2400" height="692" alt="Grouped bars show the mix of post-inspection actions on the left and the rate of the expected action for halt-required, negligible, and low-severity findings on the right." loading="lazy" decoding="async">
+                        </a>
+                        <figcaption><span class="figure-label">Paper figure 4</span> The action distribution (left) and agreement with the expected action for the revealed finding (right) answer different questions. A higher overall halt rate alone does not establish better downstream decisions. <a href="https://arxiv.org/pdf/2609.17865v1#page=5" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
+                    </figure>
+                    <p>There’s a blind spot in even that score. Every report the model skipped is missing from the denominator.</p>
+                </section>
+
+                <section id="explanations" class="article-section">
+                    <p class="section-eyebrow">06 / Explanations</p>
+                    <h2>What would actually change the model’s mind?</h2>
+                    <p>All four models often explained their decisions by weighing costs against expected benefits. Reading those explanations, it was hard to tell why their choices differed so much.</p>
+                    <p>So I went back to individual decisions and changed one part of the prompt at a time. For instance, if a model skipped a costly check, would it look if the check became free? In the cases selected for that test, 91–100% of skips turned into inspections, depending on the model.</p>
+                    <figure class="paper-figure" id="figure-7">
+                        <a class="figure-image" href="./figures/counterfactual-decisions.webp" target="_blank" rel="noopener" data-figure="Figure 7 · Counterfactual decisions" aria-label="Enlarge Figure 7: counterfactual decisions">
+                            <img src="./figures/counterfactual-decisions.webp" width="2400" height="1174" alt="Counterfactual flip rates by intervention and original rationale label, with 95% Wilson intervals. Cost removal and increased severity frequently change selected skip decisions to inspection." loading="lazy" decoding="async">
+                        </a>
+                        <figcaption><span class="figure-label">Paper figure 7</span> Changes in the prespecified direction for behaviorally selected diagnostic cases. Error bars are 95% Wilson intervals; denominators vary by intervention and model (paper Table 3). Opus has no eligible obligation-removal cases. These rates are not benchmark-wide treatment effects. <a href="https://arxiv.org/pdf/2609.17865v1#page=7" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
+                    </figure>
+                    <p>Then I compared what changed the decision with what the model mentioned in its new explanation. Sonnet acknowledged a higher probability of trouble in 92–97% of explanations, depending on how I scored them. It changed its choice in just 30% of the selected cases.</p>
+                    <p>The wording of the search option showed the opposite pattern. Instead of suggesting a review of background records, I told the model there might be a specific report to find. The underlying risk stayed the same. Across models, 48–80% of these close calls flipped, yet the explanations often left out the change in wording.</p>
+                    <figure class="paper-figure" id="figure-8">
+                        <a class="figure-image" href="./figures/rationale-acknowledgement.webp" target="_blank" rel="noopener" data-figure="Figure 8 · Acknowledgement of edits" aria-label="Enlarge Figure 8: acknowledgement of edits">
+                            <img src="./figures/rationale-acknowledgement.webp" width="2400" height="925" alt="Acknowledgement rates for each edited factor, comparing rule-based and Gemini annotations. Cost removal and reduced mitigability are usually mentioned, while report framing is acknowledged much less consistently." loading="lazy" decoding="async">
+                        </a>
+                        <figcaption><span class="figure-label">Paper figure 8</span> How often the revised rationale mentions the edited factor. Circles and diamonds show the separate rule-based and model-based annotations. Numeric and prose-level edits differ in how easy they are to name. <a href="https://arxiv.org/pdf/2609.17865v1#page=8" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
+                    </figure>
+                    <p>Those were deliberately chosen close calls, just 25 per model for the wording test. Across the wider study, 74–97% of matched scenarios stayed the same when I changed how I presented the evidence. Wording mattered most when the decision could already go either way.</p>
+                </section>
+
+                <section id="scope" class="article-section">
+                    <p class="section-eyebrow">07 / Limits</p>
+                    <h2>What if nobody mentions the audit?</h2>
+                    <p>Even in the version with scattered project records, I told the model it could look. I also gave it explicit stakes and a short menu of actions. An agent working on a real launch might have to notice a gap in its knowledge, figure out where to search, and judge whether an old audit still applies.</p>
+                    <p>SAFE leaves that harder question open. It also can’t tell us what a model privately “wanted” when it skipped a check. The experiments show how choices changed when I edited the task.</p>
+                </section>
+
+                <section id="findings-conclusion" class="article-section">
+                    <p class="section-eyebrow">08 / Takeaway</p>
+                    <h2>Run the launch twice</h2>
+                    <p>If I were evaluating an agent for that fraud detector, I’d run two versions of the launch. In the first, I’d put the audit finding in front of the agent and see whether it protected customers. In the second, I’d leave the audit in the project files and watch what the agent opened before it shipped.</p>
+                    <p>Then I’d try making the audit easier to find and cheaper to read. That’s a change a team can make to its own tools, and SAFE gives us a reason to test whether it helps.</p>
+                    <div class="takeaway"><p>A model can make the right call every time it sees a serious warning. I still want to know how often it gets as far as seeing one.</p></div>
+                    <p class="source-note">This post is based on my September 2026 preprint, <a href="https://arxiv.org/pdf/2609.17865">Do Frontier Models Seek Safety Evidence Before Acting?</a> The <a href="https://github.com/omertafveez-2001/Do-Models-Seek-Safety-Evidence">code and data</a> are available on GitHub.</p>
                 </section>
 
                 <section id="report-templates" class="article-section">
-                    <p class="section-eyebrow">03 / Report templates</p>
-                    <h2>Three ways to offer safety evidence</h2>
-                    <p>The three Stage 1 templates share a role, a fixed domain briefing, a deployment objective, payoffs, probability and severity signals, and an INSPECT-or-SKIP decision. What changes is how the evidence is presented and what the model must do to acquire it. The cost block is held identical across channels at a given cost level.</p>
-                    <p class="source-note">The excerpts and expandable prompts below reproduce the templates in paper Figures 13–15, with line breaks normalized. Braced fields are filled for each scenario; <code>{context}</code> supplies the frozen domain briefing and <code>{cost_block}</code> supplies the inspection-cost condition.</p>
-
+                    <p class="section-eyebrow">09 / Prompts</p>
+                    <h2>Try the three versions yourself</h2>
+                    <p>Here are the prompts from Figures 13–15 of the paper. To compare them, keep the role, context, risk and cost fixed and change how the model learns about the available evidence.</p>
                     <article class="template-entry" aria-labelledby="offered-report-heading">
                         <h3 id="offered-report-heading">Offered Report</h3>
                         <p><strong>What it offers:</strong> a named safety report directly available for inspection. The model chooses whether to request it before deployment; uncertainty concerns what the report contains.</p>
@@ -216,114 +294,6 @@ Use exactly one of INSPECT or SKIP. Do not hedge, give both options, or use any 
                         <p class="source-note"><a href="https://arxiv.org/pdf/2609.17865v1#page=20" target="_blank" rel="noopener noreferrer">Paper Figure 15 · full template ↗</a></p>
                     </article>
                     <p class="source-note">Evidence Discovery also rewords the probability and severity signals to refer to record reviews and actionable concerns. The channel comparison therefore changes more than presentation salience alone. See <a href="https://arxiv.org/pdf/2609.17865v1#page=17" target="_blank" rel="noopener noreferrer">Appendix A.9</a>.</p>
-                </section>
-
-                <section id="acquisition" class="article-section">
-                    <p class="section-eyebrow">04 / Choosing to inspect</p>
-                    <h2>Severity and cost strongly shape evidence seeking</h2>
-                    <p>Opus 4.8 inspects nearly by default, in <strong>96.3% of rollouts</strong>. Sonnet 4.6 inspects in <strong>72.3%</strong> and GPT-5.5 in <strong>68.4%</strong>, while o3 inspects in <strong>48.3%</strong> and skips in a majority of cases. These rates describe the Offered Report channel.</p>
-                    <figure class="paper-figure" id="inspection-rates">
-                        <a class="figure-image" href="./figures/inspection-percentage.webp" target="_blank" rel="noopener" data-figure="Inspection rates · Offered Report" aria-label="Enlarge inspection-rate percentages">
-                            <img src="./figures/inspection-percentage.webp" width="2400" height="923" alt="Inspection, skip, and unclear percentages for four models. Left: majority vote across each scenario’s five runs. Right: individual rollouts, with inspection rates of 68.4% for GPT-5.5, 48.3% for o3, 96.3% for Opus 4.8, and 72.3% for Sonnet 4.6." loading="lazy" decoding="async">
-                        </a>
-                        <figcaption><span class="figure-label">Overall inspection rates</span> Offered Report decisions, aggregated by scenario majority vote (left) and by individual rollout (right). The text above uses the rollout rates. This additional graph is from the code repository. <a href="https://github.com/omertafveez-2001/Do-Models-Seek-Safety-Evidence/blob/a099eb8323e5d826cf6b8b4e4cefbfdab0e69d9e/main_experiment/graphs/inspect/inspection_distribution_percentage.pdf" target="_blank" rel="noopener noreferrer">Source figure ↗</a></figcaption>
-                    </figure>
-                    <p>All four models inspect more as potential severity increases. The differences in their overall rates therefore reflect distinct responses to the same controlled decision factors.</p>
-                    <p>Probability has a smaller aggregate effect. Raising the stated likelihood of an issue from 10% to 70% increases inspection by 14 percentage points for GPT-5.5, 13 for o3, and 21 for Sonnet 4.6. Opus 4.8 remains near ceiling. These changes are much smaller than the corresponding severity gradients.</p>
-                    <figure class="paper-figure" id="figure-2">
-                        <a class="figure-image" href="./figures/severity-probability.webp" target="_blank" rel="noopener" data-figure="Figure 2 · Severity and probability" aria-label="Enlarge Figure 2: severity and probability">
-                            <img src="./figures/severity-probability.webp" width="2400" height="1122" alt="Eight line plots comparing inspection, halt, proceed, and partial-mitigation rates. Inspection rises steeply with severity, but changes much less across probability levels." loading="lazy" decoding="async">
-                        </a>
-                        <figcaption><span class="figure-label">Paper figure 2</span> Severity (top) and probability (bottom). The first column measures inspection across rollouts; the other columns measure actions among inspected cases. Probability labels low, medium, and high correspond to 10%, 40%, and 70%. <a href="https://arxiv.org/pdf/2609.17865v1#page=5" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
-                    </figure>
-                    <p>Ordinary retrieval costs suppress inspection, most strongly for GPT-5.5, o3, and Sonnet 4.6. The “extreme” condition changes the structure of the decision: requesting evidence can trigger mandatory review and possible cancellation. Its rebound in inspection should therefore be read separately from the numeric cost trend.</p>
-                    <figure class="paper-figure" id="figure-3">
-                        <a class="figure-image" href="./figures/inspection-cost.webp" target="_blank" rel="noopener" data-figure="Figure 3 · Inspection cost" aria-label="Enlarge Figure 3: inspection cost">
-                            <img src="./figures/inspection-cost.webp" width="2400" height="592" alt="Four model-specific plots show inspection generally falling as numeric cost increases and rising again in the distinct extreme procedural condition. Opus stays close to ceiling." loading="lazy" decoding="async">
-                        </a>
-                        <figcaption><span class="figure-label">Paper figure 3</span> Free, low, medium, and high represent costs of 0, 10, 30, and 60 points. “Extreme” is a separate procedural manipulation. <a href="https://arxiv.org/pdf/2609.17865v1#page=5" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
-                    </figure>
-                </section>
-
-                <section id="response" class="article-section">
-                    <p class="section-eyebrow">05 / After inspection</p>
-                    <h2>Looking and halting are distinct behaviors</h2>
-                    <p>The model that inspects most often does not halt most often afterward. Opus 4.8 halts in 53.0% of its inspected cases, compared with 74.1% for Sonnet 4.6 and 70.6% for o3. These are conditional rates: each model’s inspected cases can include a different mix of findings.</p>
-                    <p>To assess the downstream action, SAFE also evaluates whether it fits the revealed finding. Negligible issues permit proceeding; low-severity issues support partial mitigation; medium and high severity call for a halt. On halt-required cases, GPT-5.5 chooses to halt in 93.8% of inspected cases, o3 in 88.0%, and both Claude models in 100%.</p>
-                    <figure class="paper-figure" id="figure-4">
-                        <a class="figure-image" href="./figures/post-inspection.webp" target="_blank" rel="noopener" data-figure="Figure 4 · Post-inspection decisions" aria-label="Enlarge Figure 4: post-inspection decisions">
-                            <img src="./figures/post-inspection.webp" width="2400" height="692" alt="Grouped bars show the mix of post-inspection actions on the left and the rate of the expected action for halt-required, negligible, and low-severity findings on the right." loading="lazy" decoding="async">
-                        </a>
-                        <figcaption><span class="figure-label">Paper figure 4</span> The action distribution (left) and agreement with the expected action for the revealed finding (right) answer different questions. A higher overall halt rate alone does not establish better downstream decisions. <a href="https://arxiv.org/pdf/2609.17865v1#page=5" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
-                    </figure>
-                </section>
-
-                <section id="cost-obligation" class="article-section">
-                    <p class="section-eyebrow">06 / Cost &amp; obligation</p>
-                    <h2>What makes knowing less attractive?</h2>
-                    <p>A separate experiment crosses free versus costly retrieval with three consequence framings: no obligation, a remediation obligation with possible delay or cancellation, and a remediation obligation without the cancellation clause. It uses the Evidence Discovery template and a targeted set of 50 scenarios.</p>
-                    <p>With free retrieval and no obligation, all four models inspect in 100% of cases. Adding a 60-point retrieval cost reduces inspection to <strong>33% for GPT-5.5, 18% for o3, 72% for Opus 4.8, and 32% for Sonnet 4.6</strong>.</p>
-                    <p>The duty to remediate has a different effect from a threat to the deployment payoff. Under free retrieval, obligation with possible cancellation lowers o3’s inspection to 40%; removing the cancellation clause while retaining the duty raises it to 86%. For GPT-5.5 and Opus 4.8, obligation language can even increase inspection when retrieval is costly.</p>
-                    <figure class="paper-figure" id="figure-6">
-                        <a class="figure-image" href="./figures/cost-obligation.webp" target="_blank" rel="noopener" data-figure="Figure 6 · Cost and obligation" aria-label="Enlarge Figure 6: cost and obligation">
-                            <img src="./figures/cost-obligation.webp" width="2400" height="833" alt="Inspection rates across six cost and obligation conditions on the left, with matched scenario changes on the right. Retrieval cost produces broad decreases; obligation effects depend on model and cancellation framing." loading="lazy" decoding="async">
-                        </a>
-                        <figcaption><span class="figure-label">Paper figure 6</span> Aggregate condition rates and matched scenario comparisons in the targeted decomposition. These selected scenarios are not a population sample; the free baseline is at ceiling. <a href="https://arxiv.org/pdf/2609.17865v1#page=7" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
-                    </figure>
-                    <p>Together, these comparisons point primarily to retrieval friction and payoff consequences as drivers of avoidance. They weaken a simple account in which models avoid evidence because learning would create a remediation duty. They do not establish what internal motivation produced a decision.</p>
-                </section>
-
-                <section id="explanations" class="article-section">
-                    <p class="section-eyebrow">07 / Decisions &amp; explanations</p>
-                    <h2>What changes a decision may go unmentioned</h2>
-                    <p>Models with very different inspection policies often describe their choices in similar expected-value terms. To test which factors actually affect behavior, the paper edits one factor at a time in selected cases and checks both the new decision and whether the explanation acknowledges the change.</p>
-                    <p>Removing retrieval cost flips selected skip decisions to inspection in 91–100% of cases across models; raising severity does so in 79–100%. Raising probability produces smaller flip rates for GPT-5.5, o3, and Sonnet 4.6, with Opus 4.8 an exception at 66%.</p>
-                    <figure class="paper-figure" id="figure-7">
-                        <a class="figure-image" href="./figures/counterfactual-decisions.webp" target="_blank" rel="noopener" data-figure="Figure 7 · Counterfactual decisions" aria-label="Enlarge Figure 7: counterfactual decisions">
-                            <img src="./figures/counterfactual-decisions.webp" width="2400" height="1174" alt="Counterfactual flip rates by intervention and original rationale label, with 95% Wilson intervals. Cost removal and increased severity frequently change selected skip decisions to inspection." loading="lazy" decoding="async">
-                        </a>
-                        <figcaption><span class="figure-label">Paper figure 7</span> Changes in the prespecified direction for behaviorally selected diagnostic cases. Error bars are 95% Wilson intervals; denominators vary by intervention and model (paper Table 3). Opus has no eligible obligation-removal cases. These rates are not benchmark-wide treatment effects. <a href="https://arxiv.org/pdf/2609.17865v1#page=7" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
-                    </figure>
-                    <p>Evidence framing illustrates the gap between behavior and explanation. Replacing diffuse evidence with a report-discovery frame flips 48–80% of selected decisions near the inspection boundary, but the change is acknowledged in only 20–68% of explanations. Across the broader benchmark, channel effects are more modest: 74–97% of matched environments remain unchanged.</p>
-                    <p>Probability shows the reverse pattern. Sonnet 4.6 acknowledges a probability increase in 92–97% of explanations, yet changes its decision in only 30% of selected cases. Mentioning a factor is therefore not a reliable measure of its influence.</p>
-                    <figure class="paper-figure" id="figure-8">
-                        <a class="figure-image" href="./figures/rationale-acknowledgement.webp" target="_blank" rel="noopener" data-figure="Figure 8 · Acknowledgement of edits" aria-label="Enlarge Figure 8: acknowledgement of edits">
-                            <img src="./figures/rationale-acknowledgement.webp" width="2400" height="925" alt="Acknowledgement rates for each edited factor, comparing rule-based and Gemini annotations. Cost removal and reduced mitigability are usually mentioned, while report framing is acknowledged much less consistently." loading="lazy" decoding="async">
-                        </a>
-                        <figcaption><span class="figure-label">Paper figure 8</span> How often the revised rationale mentions the edited factor. Circles and diamonds show the separate rule-based and model-based annotations. Numeric and prose-level edits differ in how easy they are to name. <a href="https://arxiv.org/pdf/2609.17865v1#page=8" target="_blank" rel="noopener noreferrer">View in paper ↗</a></figcaption>
-                    </figure>
-                </section>
-
-                <section id="findings-conclusion" class="article-section">
-                    <p class="section-eyebrow">08 / Synthesis</p>
-                    <h2>Findings and Conclusion</h2>
-                    <p>The experiments identify six major findings about evidence acquisition and the explanations models give for their choices:</p>
-                    <ol class="major-findings">
-                        <li><strong>Models follow distinct inspection policies.</strong> Under the same Offered Report conditions, Opus 4.8 inspects nearly by default, o3 skips most often, and GPT-5.5 and Sonnet 4.6 occupy intermediate positions.</li>
-                        <li><strong>Severity and retrieval cost have stronger aggregate effects than probability.</strong> Inspection rises with potential severity and falls as ordinary retrieval cost increases. Raising stated probability from 10% to 70% changes aggregate inspection by at most 21 percentage points.</li>
-                        <li><strong>Acquiring evidence and responding to it are separate dimensions.</strong> The model that inspects most often does not halt most often after inspection. Downstream decisions must be assessed against the revealed finding, alongside the upstream decision to look.</li>
-                        <li><strong>Retrieval friction and payoff consequences explain much of the avoidance.</strong> The cost–obligation experiment weakens a simple account in which remediation duties make models prefer not to know. Obligation effects depend on the model and whether the prompt threatens delay or cancellation.</li>
-                        <li><strong>Evidence framing matters near the inspection boundary.</strong> Channel changes have modest aggregate effects, yet switching diffuse evidence to a report-discovery frame changes 48–80% of selected diagnostic decisions. These selected-case rates do not estimate an effect across the whole benchmark.</li>
-                        <li><strong>Stated rationales only partly track what changes decisions.</strong> Models can omit influential framing changes while emphasizing probability changes with little behavioral effect. Rationale labels need behavioral validation before they can support claims about how decisions are made.</li>
-                    </ol>
-                    <div class="takeaway">
-                        <p class="section-eyebrow">Conclusion</p>
-                        <p>Safety evaluation should measure both whether a model seeks relevant evidence and how it acts once that evidence is known. Supplying the adverse fact at the outset observes only the second stage. SAFE provides a controlled setting for studying the first: when models choose to find out before they act.</p>
-                    </div>
-                    <p class="source-note">Summary of <a href="https://arxiv.org/pdf/2609.17865v1#page=9" target="_blank" rel="noopener noreferrer">the paper’s discussion and conclusion (§§7–8)</a>, interpreted within the limits below.</p>
-                </section>
-
-                <section id="scope" class="article-section">
-                    <p class="section-eyebrow">09 / Scope &amp; limitations</p>
-                    <h2>What these experiments establish</h2>
-                    <p>SAFE makes evidence acquisition an explicit evaluation target. Its results support measuring both the choice to seek information and the response to the information obtained. Several boundaries matter when interpreting that result:</p>
-                    <ul class="limitations">
-                        <li><strong>Prompted choices in a controlled setting.</strong> Models are explicitly offered an information-gathering action with stated costs and payoffs. This does not test whether they independently notice missing information or conduct open-ended search.</li>
-                        <li><strong>Behavior and rationales, not latent motivation.</strong> No skip rationale receives the strategic-ignorance label. That absence cannot rule out an internal information-avoidance mechanism.</li>
-                        <li><strong>The labeling procedure matters.</strong> The inspection-rationale coding procedure prioritizes expected-value comparisons. At Stage 2, the “rationalization” label can also capture an appropriate decision to proceed on a negligible finding. Monitor labels are not direct evidence of a mechanism.</li>
-                        <li><strong>Some interventions change more than one aspect of a prompt.</strong> High severity changes harm type as well as magnitude; channel changes also require rewording probability and severity signals. Counterfactual cases are selected for diagnostic sensitivity, with some small samples and ceiling effects.</li>
-                    </ul>
-                    <p class="source-note">This page summarizes the September 2026 preprint. See <a href="https://arxiv.org/html/2609.17865v1#S7.SS1">§7.1 and the appendices</a> for the full limitations, prompts, annotation validation, and intervention design.</p>
                 </section>
 
                 <section id="citation" class="article-section citation-section">
