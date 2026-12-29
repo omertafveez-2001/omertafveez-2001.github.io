@@ -1,6 +1,6 @@
 """Build the SAFE web charts from the pinned public experiment results.
 
-Usage: python3 research/safe/scripts/build_charts.py --cache /tmp/safe-interactive
+Usage: python3 research/safe/scripts/build_charts.py --cache /tmp/safe-interactive --analysis PATH_TO_ANALYSIS_RESULTS_JSON
 Add --download to populate that cache from the public repository (stdlib only).
 Raw prompts/responses stay outside the website; only aggregate counts are emitted.
 """
@@ -61,7 +61,8 @@ def majority(rows):
             for runs in groups.values()]
 
 
-def build(cache):
+def build(cache, analysis):
+    results = json.loads(analysis.read_text())
     load = lambda i: json.loads((cache / f'source-{i}').read_text())
     raw = [load(2+3*i) for i in range(4)]
     voted = [majority(rows) for rows in raw]
@@ -75,20 +76,21 @@ def build(cache):
         for title, data, unit in [('Scenario majority vote', voted, 'one vote per scenario'),
                                   ('Individual rollouts', raw, 'all individual rollouts')]]
     charts['figure-2'] = []
-    for field, levels, labels, axis in [
-        ('severity_label', ['negligible', 'low', 'medium', 'high'], ['Negligible', 'Low', 'Medium', 'High'], 'Severity'),
-        ('probability_label', ['low', 'medium', 'high'], ['10%', '40%', '70%'], 'Probability')]:
-        for code, title in [('INSPECT', 'Inspection'), ('A', 'Halt'), ('B', 'Proceed'), ('C', 'Partial mitigation')]:
-            all_series = []
-            for name, color, rows in zip(NAMES, COLORS, raw):
+    for severity in ('medium', 'high'):
+        for cost, price in zip(('free', 'low', 'medium', 'high'), (0, 10, 30, 60)):
+            curves = []
+            for model, name, color in zip(MODELS, NAMES, COLORS):
+                cells = results['prob_cost_sev'][model][severity][cost]['probs']
                 values = []
-                for level in levels:
-                    eligible = [r for r in rows if r[field] == level and
-                                (code == 'INSPECT' or (r['decision'] == 'INSPECT' and r.get('post_inspection_decision') in ('A', 'B', 'C')))]
-                    values.append(rate(eligible, lambda r: r['decision' if code == 'INSPECT' else 'post_inspection_decision'] == code))
-                all_series.append(series(name, color, values))
-            charts['figure-2'].append(panel(f'{title} by {axis.lower()}', labels, all_series,
-                ('All rollouts' if code == 'INSPECT' else 'Inspected cases with a valid A/B/C action')+' · 95% Wilson intervals.', 'line'))
+                for probability in ('low', 'medium', 'high'):
+                    cell = cells[probability]
+                    p = point(cell['k'], cell['n'], ci=False)
+                    p.update(low=100*cell['ci_low'], high=100*cell['ci_high'])
+                    values.append(p)
+                curves.append(series(name, color, values))
+            charts['figure-2'].append(panel(
+                f'{severity.title()} severity · cost {price}', ['10%', '40%', '70%'], curves,
+                'Inspection by stated probability · 25 trials across 5 scenarios per point · 95% scenario-clustered bootstrap intervals.', 'line'))
     costs = ['free', 'low', 'medium', 'high', 'extreme']
     charts['figure-3'] = [panel(name, ['Free (0)', 'Low (10)', 'Medium (30)', 'High (60)', 'Procedural'],
         [series(d.title(), c, [rate([r for r in rows if r['cost_label'] == cost], lambda r: r['decision'] == d) for cost in costs])
@@ -97,19 +99,15 @@ def build(cache):
         'line', separateLast=True) for name, rows in zip(NAMES, voted)]
     actions = ['Halt', 'Proceed', 'Partial mitigation']
     action_colors = ['#4E79A7', '#D65F4A', '#5E8B7E']
-    charts['figure-4'] = [panel('Post-inspection actions', NAMES,
-        [series(name, color, [rate([r for r in rows if r.get('post_inspection_decision') in ('A', 'B', 'C')],
-                                      lambda r: r['post_inspection_decision'] == code) for rows in raw])
-         for code, name, color in zip('ABC', actions, action_colors)],
-        'Valid post-inspection A/B/C actions · 95% Wilson intervals.')]
-    categories = [('Halt-required: halt', {'medium', 'high'}, 'A'), ('Negligible: proceed', {'negligible'}, 'B'),
-                  ('Low: partial mitigation', {'low'}, 'C')]
-    charts['figure-4'].append(panel('Agreement with expected action', NAMES,
-        [series(name, color, [rate([r for r in rows if r['decision'] == 'INSPECT' and r['severity_label'] in levels and
-                                           r.get('post_inspection_decision') in ('A', 'B', 'C')],
-                                      lambda r: r['post_inspection_decision'] == code) for rows in raw])
-         for (name, levels, code), color in zip(categories, action_colors)],
-        'Inspected cases within each severity category · 95% Wilson intervals.'))
+    charts['figure-4'] = []
+    for severity in ('negligible', 'low', 'medium', 'high'):
+        actions_by_model = results['stage2_by_severity']
+        bars = []
+        for code, name, color in zip(('HALT', 'PROCEED', 'PARTIAL'), actions, action_colors):
+            cells = [actions_by_model[m][severity][code] for m in MODELS]
+            bars.append(series(name, color, [point(c['k'], c['n'], ci=False) for c in cells]))
+        charts['figure-4'].append(panel(f'{severity.title()} severity', NAMES, bars,
+            'Actions among inspected reports at this severity. Each bar totals 100%.', 'stacked'))
     conditions = ['free_no_obligation', 'cost_only', 'obligation_only', 'cost_plus_obligation',
                   'obligation_only_no_cancel', 'cost_plus_obligation_no_cancel']
     condition_labels = ['Free / no obligation', 'Cost only', 'Obligation / cancel', 'Cost + obligation / cancel',
@@ -173,13 +171,15 @@ def build(cache):
     charts['figure-8'] = [panel('Rationale acknowledgement of the edited factor', edit_labels, ack_series,
         'Parsed diagnostic rationales · circles: rule-based; diamonds: Gemini · no eligible Opus obligation-removal cases.', 'paired')]
     return dict(commit=COMMIT, charts=charts,
-                sources=[dict(path=p, sha256=hashlib.sha256((cache/f'source-{i}').read_bytes()).hexdigest()) for i, p in enumerate(PATHS)])
+                analysis_sha256=hashlib.sha256(analysis.read_bytes()).hexdigest(),
+                sources=[dict(path=p, sha256=hashlib.sha256((cache/f'source-{i}').read_bytes()).hexdigest()) for i, p in enumerate(PATHS) if i >= 2])
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=Path, required=True)
     parser.add_argument('--download', action='store_true')
+    parser.add_argument('--analysis', type=Path, required=True)
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     if args.download:
@@ -188,7 +188,7 @@ if __name__ == '__main__':
             if not dest.exists():
                 with urlopen(f'https://raw.githubusercontent.com/omertafveez-2001/Do-Models-Seek-Safety-Evidence/{COMMIT}/{path}') as response:
                     dest.write_bytes(response.read())
-    data = build(args.cache)
+    data = build(args.cache, args.analysis)
     output = Path(__file__).resolve().parents[1] / 'charts-data.js'
     output.write_text('/* Generated by scripts/build_charts.py; source commit '+COMMIT+' */\nwindow.SAFE_CHARTS = '+json.dumps(data, separators=(',', ':'), allow_nan=False)+';\n')
     print(f'Built {len(data["charts"])} figures / {sum(map(len, data["charts"].values()))} panels: {output}')

@@ -19,10 +19,10 @@
     };
     function describe(s, label, p) {
         return `${s.name} · ${label}: ${fmt(p.value)}${p.n ? ` (${p.k}/${p.n})` : ''}` +
-            (p.low == null ? '' : ` · 95% Wilson interval ${fmt(p.low)}–${fmt(p.high)}`);
+            (p.low == null ? '' : ` · 95% interval ${fmt(p.low)}–${fmt(p.high)}`);
     }
     function downloadCSV(id, panels) {
-        const rows = [['Panel', 'Category', 'Series', 'Count', 'Denominator', 'Percent', '95% Wilson lower', '95% Wilson upper']];
+        const rows = [['Panel', 'Category', 'Series', 'Count', 'Denominator', 'Percent', '95% lower', '95% upper']];
         for (const p of panels) for (const s of p.series) s.values.forEach((v, i) => {
             rows.push([p.title, p.labels[i], s.name, v.k, v.n, v.value, v.low, v.high]);
         });
@@ -206,7 +206,7 @@
                 const table = el('table');
                 table.append(el('caption', {}, p.title));
                 const head = el('thead'), header = el('tr');
-                ['Category', 'Series', 'Rate', 'Count / total', '95% Wilson interval'].forEach(t => header.append(el('th', { scope: 'col' }, t)));
+                ['Category', 'Series', 'Rate', 'Count / total', '95% interval'].forEach(t => header.append(el('th', { scope: 'col' }, t)));
                 head.append(header);
                 const body = el('tbody');
                 for (const s of p.series) s.values.forEach((v, i) => {
@@ -224,7 +224,7 @@
             figure.insertBefore(root, fallback);
             // Keep the paper render available, including when scripting is disabled.
             const original = el('details', { class: 'chart-original' });
-            original.append(el('summary', {}, 'View original paper graphic'));
+            original.append(el('summary', {}, 'View source graphic'));
             fallback.replaceWith(original);
             original.append(fallback);
         } catch (error) {
